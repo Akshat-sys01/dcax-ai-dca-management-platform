@@ -1,0 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-surface text-text-primary;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-semibold text-text-primary;
+  }
+}
+
+@layer components {
+
+  /* Card base styles */
+  .card {
+    @apply bg-surface-card rounded-card shadow-card border border-surface-border;
+  }
+
+  .card-hover {
+    @apply transition-shadow duration-200 hover:shadow-card-hover;
+  }
+
+  /* KPI value styling */
+  .kpi-value {
+    @apply text-kpi text-text-primary;
+  }
+
+  /* Section dividers */
+  .section-divider {
+    @apply border-t border-surface-divider;
+  }
+}
+
+@layer utilities {
+
+  /* Text utilities */
+  .text-label {
+    @apply text-sm font-medium text-text-muted uppercase tracking-wide;
+  }
+
+  .text-meta {
+    @apply text-sm text-text-muted;
+  }
+
+  /* Purple tint for AI/Insight panels */
+  .bg-insight-panel {
+    @apply bg-gradient-to-br from-primary-50 to-primary-100;
+  }
+}

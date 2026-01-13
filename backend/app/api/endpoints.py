@@ -103,6 +103,14 @@ def log_action_endpoint(case_id: int, action: ActionCreate, db: Session = Depend
     Agent logs a call, email, or note.
     """
     CaseWorkflowEngine.log_action(db, case_id, None, action.action_type, action.details) # Actor ID hardcoded None for now
+    
+    # Enterprise NLP Hook: Analyze notes for risk signals
+    notes = action.details.get("notes")
+    if notes:
+        case = db.query(Case).filter(Case.id == case_id).first()
+        if case:
+            ai_service.analyze_notes(db, case, notes)
+
     db.commit()
     return {"status": "logged"}
 

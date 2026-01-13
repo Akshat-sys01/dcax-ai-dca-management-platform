@@ -56,6 +56,9 @@ class Case(TimeStampedModel):
     predicted_recovery_days = Column(Integer)
     ai_rationale = Column(JSON) # Explainable AI output
     
+    nlp_tags = Column(JSON) # Extracted intent tags
+    next_best_action = Column(String) # AI Recommended Action
+    
     # Assignment
     dca_id = Column(Integer, ForeignKey("dcas.id"), nullable=True)
     assigned_agent_id = Column(Integer, ForeignKey("users.id"), nullable=True)

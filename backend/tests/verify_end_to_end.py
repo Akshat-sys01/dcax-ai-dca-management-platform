@@ -54,9 +54,17 @@ def verify_workflow():
     db = SessionLocal()
     case = db.query(Case).filter(Case.id == case_id).first()
     
-    logger.info("[2] Verifying AI Decision Engine...")
+    logger.info("[2] Verifying AI Decision Engine (Enterprise Stack)...")
     logger.info(f"    -> Priority: {case.priority}")
-    logger.info(f"    -> Est. Recovery: {case.predicted_recovery_prob*100:.1f}% within {case.predicted_recovery_days} days")
+    logger.info(f"    -> Est. Recovery: {case.predicted_recovery_prob*100:.1f}%")
+    logger.info(f"    -> Days to Recover: P50={case.predicted_recovery_days}")
+    logger.info(f"    -> Next Best Action: {case.next_best_action}")
+    
+    # Validation
+    assert case.next_best_action is not None, "NBA should be generated"
+    assert "survival_curve" in case.ai_rationale, "Survival Curve missing"
+    assert "p90_days" in case.ai_rationale, "Quantile Forecast missing"
+    
     logger.info(f"    -> Assigned DCA: {case.dca.name if case.dca else 'None'}")
     
     if case.state != CaseState.ALLOCATED:
@@ -64,15 +72,26 @@ def verify_workflow():
     else:
         logger.info("    -> Case successfully Auto-Allocated by AI")
 
-    # 3. Agent Action
-    logger.info("[3] Simulating Agent Action (Call Log)...")
+    # 3. Agent Action (with NLP Test)
+    logger.info("[3] Simulating Agent Action & NLP Hook...")
     action_payload = {
         "action_type": "CALL_OUTBOUND",
-        "details": {"duration": "120s", "outcome": "CONTACT_MADE", "notes": "Spoke to CFO."}
+        "details": {
+            "duration": "120s", 
+            "outcome": "CONTACT_MADE", 
+            "notes": "Customer is refusing to pay due to financial hardship."
+        }
     }
     r = client.post(f"/api/v1/cases/{case_id}/action", json=action_payload)
     assert r.status_code == 200, "Action Logging Failed"
-    logger.info("    -> Action Logged.")
+    
+    # Verify NLP
+    db.refresh(case)
+    logger.info(f"    -> Extracted NLP Tags: {case.nlp_tags}")
+    logger.info(f"    -> Latest NLP Rationale: {case.ai_rationale.get('latest_nlp')}")
+    
+    assert case.nlp_tags is not None, "NLP Tags should be present"
+    assert "REFUSAL" in case.nlp_tags or "FINANCIAL_HARDSHIP" in case.nlp_tags, "NLP Failed to detect intent"
 
     # 4. State Transition (SOP Enforcement)
     logger.info("[4] Transitioning State: ALLOCATED -> IN_PROGRESS")
